@@ -1,5 +1,10 @@
 # TradeLedger Changelog
 
+## [1.1.2] - 2026-12-24
+
+### Fixed
+- After the gold threshold warning was shown, a raid warning could cause a Lua error in the Blizzard raid warning frame. The gold threshold warning now uses its own frame, just below the raid warning area.
+
 ## [1.1.1] - 2026-12-04
 
 ### Changed
