@@ -8,7 +8,9 @@ function support.stub_wow(opts)
     local rec = {
         sent = {},        -- { msg, chatType, language, target }
         chat = {},        -- DEFAULT_CHAT_FRAME 출력
-        warnings = {},    -- RaidNotice_AddMessage 출력
+        warnings = {},    -- 금액 경고 프레임(MessageFrame) 출력
+        messageFrames = {},
+        raidWarningUses = {},  -- Blizzard 공격대 경고 프레임·함수를 쓴 흔적
         timers = {},      -- C_Timer.After 대기열
         tickers = {},     -- C_Timer.NewTicker 로 만든 것
         opened = {},      -- Settings.OpenToCategory 인자
@@ -46,11 +48,18 @@ function support.stub_wow(opts)
     DEFAULT_CHAT_FRAME = {
         AddMessage = function(_, msg, r, g, b) rec.chat[#rec.chat + 1] = { msg = msg, r = r, g = g, b = b } end,
     }
-    RaidWarningFrame = {}
-    ChatTypeInfo = { RAID_WARNING = { r = 1, g = 0.3, b = 0.1 } }
-    RaidNotice_AddMessage = function(frame, msg, info)
-        rec.warnings[#rec.warnings + 1] = { frame = frame, msg = msg, info = info }
+    local function raidWarningTrap(name)
+        local function record(_, key) rec.raidWarningUses[#rec.raidWarningUses + 1] = name .. "." .. tostring(key) end
+        return setmetatable({}, {
+            __index = function(t, key) record(t, key); return function() end end,
+            __newindex = record,
+        })
     end
+    RaidWarningFrame = raidWarningTrap("RaidWarningFrame")
+    RaidWarningUtil = raidWarningTrap("RaidWarningUtil")
+    RaidNotice_AddMessage = function() rec.raidWarningUses[#rec.raidWarningUses + 1] = "RaidNotice_AddMessage" end
+    UIParent = { name = "UIParent" }
+    GameFontNormalHuge = {}
 
     C_Timer = {
         After = function(delay, fn) rec.timers[#rec.timers + 1] = { delay = delay, fn = fn } end,
@@ -79,7 +88,22 @@ function support.stub_wow(opts)
     GetTargetTradeMoney = function() return st.targetMoney end
 
     -- Core/Trade.lua 는 불러올 때 이벤트 프레임을 만든다 → 등록한 이벤트와 OnEvent 를 붙잡는다.
-    CreateFrame = function()
+    -- 금액 경고용 MessageFrame 은 따로 기록한다 → 이벤트 프레임 기록을 덮어쓰지 않는다.
+    CreateFrame = function(kind, _, parent)
+        if kind == "MessageFrame" then
+            local m = { parent = parent }
+            for _, method in ipairs({ "SetSize", "SetFrameStrata", "SetFontObject", "SetJustifyH", "SetInsertMode" }) do
+                m[method] = function() end
+            end
+            function m:SetPoint(...) self.point = { ... } end
+            function m:SetTimeVisible(seconds) self.timeVisible = seconds end
+            function m:SetFadeDuration(seconds) self.fadeDuration = seconds end
+            function m:AddMessage(msg, r, g, b)
+                rec.warnings[#rec.warnings + 1] = { frame = self, msg = msg, r = r, g = g, b = b }
+            end
+            rec.messageFrames[#rec.messageFrames + 1] = m
+            return m
+        end
         local f = { events = {}, scripts = {} }
         function f:RegisterEvent(e) self.events[e] = true end
         function f:UnregisterEvent(e) self.events[e] = nil end

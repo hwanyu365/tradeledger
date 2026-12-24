@@ -57,6 +57,25 @@ local function SendAnnouncement(localLines, chatMsg)
     end
 end
 
+local goldWarningFrame
+
+-- Blizzard 공격대 경고 프레임에 쓰면 그 프레임이 오염되어, 본문이 secret 값인 공격대 경고에서 Blizzard 코드가 오류로 멈춘다.
+local function ShowGoldWarning(msg)
+    if not goldWarningFrame then
+        local f = CreateFrame("MessageFrame", nil, UIParent)
+        f:SetSize(800, 60)
+        f:SetPoint("TOP", UIParent, "TOP", 0, -282)
+        f:SetFrameStrata("HIGH")
+        f:SetFontObject(GameFontNormalHuge)
+        f:SetJustifyH("CENTER")
+        f:SetInsertMode("TOP")
+        f:SetTimeVisible(10)
+        f:SetFadeDuration(3)
+        goldWarningFrame = f
+    end
+    goldWarningFrame:AddMessage(msg, 1, 0.84, 0)
+end
+
 local function CheckGoldThreshold(myGold, theirGold)
     if not ns.db.goldThresholdEnabled then return end
     local threshold = ns.db.goldThreshold
@@ -64,8 +83,7 @@ local function CheckGoldThreshold(myGold, theirGold)
     local thresholdCopper = threshold * 10000
     if myGold >= thresholdCopper or theirGold >= thresholdCopper then
         local msg = string.format(ns.L.HIGH_VALUE_TRADE, ns:FormatMoney(math.max(myGold, theirGold)))
-        RaidNotice_AddMessage(RaidWarningFrame,
-            "|cFFFFD700[TradeLedger] " .. msg .. "|r", ChatTypeInfo["RAID_WARNING"])
+        ShowGoldWarning("[TradeLedger] " .. msg)
     end
 end
 

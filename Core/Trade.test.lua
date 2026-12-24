@@ -229,15 +229,33 @@ describe("Trade", function()
 
         local w = trade({ enabled = true, threshold = 1000, mine = 2000 * GOLD, theirs = 1000 * GOLD })
         eq(#w, 1)
-        eq(w[1].msg, "|cFFFFD700[TradeLedger] High-value trade: 2000g|r")
-        eq(w[1].frame, RaidWarningFrame)
-        eq(w[1].info, ChatTypeInfo.RAID_WARNING)
+        eq(w[1].msg, "[TradeLedger] High-value trade: 2000g")
+        eq({ w[1].r, w[1].g, w[1].b }, { 1, 0.84, 0 })
+        eq(w[1].frame.parent.name, "UIParent")
+        eq(w[1].frame.point, { "TOP", UIParent, "TOP", 0, -282 })
 
         eq(#trade({ enabled = true, threshold = 1000, mine = 0, theirs = 1000 * GOLD }), 1)
+        eq(#trade({ enabled = true, threshold = 1000, mine = 1000 * GOLD, theirs = 0 }), 1)
         eq(trade({ enabled = true, threshold = 1000, mine = 0, theirs = 1000 * GOLD - 1 }), {})
         eq(trade({ enabled = false, threshold = 1000, mine = 0, theirs = 5000 * GOLD }), {})
         eq(trade({ enabled = true, threshold = 0, mine = 0, theirs = 5000 * GOLD }), {})
         eq(trade({ enabled = true, threshold = 1000, mine = 0, theirs = 5000 * GOLD, cancel = true }), {})
+    end)
+
+    it("TC#37 금액 경고는 전용 프레임 하나를 다시 쓰고 Blizzard 공격대 경고 프레임·함수를 쓰지 않는다", function()
+        local ns = support.addon()
+        ns.db.goldThresholdEnabled = true
+        support.state.targetMoney = 5000 * GOLD
+        for _ = 1, 2 do
+            open("Bob")
+            complete()
+        end
+        eq(support.rec.raidWarningUses, {})
+        eq(#support.rec.warnings, 2)
+        eq(#support.rec.messageFrames, 1)
+        eq(support.rec.messageFrames[1].timeVisible, 10)
+        eq(support.rec.messageFrames[1].fadeDuration, 3)
+        eq(#entries(ns), 2)
     end)
 
     it("TC#13 거래 요청 알림을 켜면 요청자 이름을 본인 대화창에 띄운다", function()
