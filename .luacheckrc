@@ -27,7 +27,7 @@ files["scripts/test-support.lua"] = {
     globals = {
         "time", "date", "GetLocale", "wipe",
         "IsInGuild", "IsInGroup", "IsInRaid", "GetChannelName", "C_ChatInfo",
-        "DEFAULT_CHAT_FRAME", "RaidWarningFrame", "ChatTypeInfo", "RaidNotice_AddMessage", "C_Timer",
+        "DEFAULT_CHAT_FRAME", "RaidWarningFrame", "RaidWarningUtil", "RaidNotice_AddMessage", "UIParent", "GameFontNormalHuge", "C_Timer",
         "TradeFrameRecipientNameText",
         "GetTradePlayerItemInfo", "GetTradePlayerItemLink", "GetTradeTargetItemInfo", "GetTradeTargetItemLink",
         "GetPlayerTradeMoney", "GetTargetTradeMoney",

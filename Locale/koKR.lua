@@ -42,7 +42,7 @@ L.PARTY_TIP           = "거래 결과를 파티 채팅에 보냅니다."
 L.RAID_TIP            = "거래 결과를 공격대 채팅에 보냅니다."
 L.GUILD_TIP           = "거래 결과를 길드 채팅에 보냅니다."
 L.INCOMING_TIP        = "다른 플레이어가 거래를 요청할 때 알림을 표시합니다."
-L.GOLD_THRESHOLD_TIP  = "설정한 골드 이상의 거래가 성사되면 화면 중앙에 경고를 표시합니다."
+L.GOLD_THRESHOLD_TIP  = "설정한 골드 이상의 거래가 성사되면 화면 위쪽에 경고를 표시합니다."
 
 -- History
 L.HISTORY_TOGGLE      = "거래 이력 저장"
